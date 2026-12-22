@@ -2,7 +2,9 @@
    Devices in one room pass small messages to each other through Supabase Realtime (no database tables are used).
    With no Supabase settings, rooms still work between tabs of the same browser, for testing. */
 (() => {
-  const cfg = window.RUBIX_CONFIG || {}, ready = /^https:\/\/.+/.test(cfg.supabaseUrl || '') && !!cfg.supabaseKey;
+  // Supabase's copy button adds a label such as NEXT_PUBLIC_SUPABASE_URL= so take it (and any quotes) off
+  const bare = v => String(v || '').trim().replace(/^[A-Z][A-Z0-9_]*\s*=\s*/, '').replace(/^["'`]+|["'`;,]+$/g, '').trim();
+  const raw = window.RUBIX_CONFIG || {}, cfg = { supabaseUrl: bare(raw.supabaseUrl), supabaseKey: bare(raw.supabaseKey) }, ready = /^https:\/\/.+/.test(cfg.supabaseUrl || '') && !!cfg.supabaseKey;
   const unsafe = /^sb_secret_/.test(cfg.supabaseKey || '') || (() => { try { return JSON.parse(atob(cfg.supabaseKey.split('.')[1])).role === 'service_role'; } catch (e) { return false; } })();
   const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
   const load = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load the connection library. Check the internet connection.')); document.head.append(s); });

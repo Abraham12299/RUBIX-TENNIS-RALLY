@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Rubix Rally online setup</title>
+<title>RUBIX RALLY online setup</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@500;700&family=Spline+Sans+Mono:wght@600;700&display=swap">
 <style>
-:root{color-scheme:light;--pri:#0F5238;--line:#BFC9C1}*{box-sizing:border-box;min-width:0}body{margin:0;background:#F9FAF6;color:#191C1A;font:500 16px/1.5 "Instrument Sans",system-ui,sans-serif}
-header{background:var(--pri);color:#fff;padding:34px 20px 30px}header>*,main{max-width:680px;margin-inline:auto}h1{font:400 40px/1.08 Alata,system-ui,sans-serif;margin:0 auto 10px}header p{margin-block:0}
-main{padding:26px 20px 60px;display:grid;gap:16px}h2{font:400 25px/1.15 Alata,system-ui,sans-serif;margin:14px 0 0}ol,p{margin:0}ol{padding-left:24px;display:grid;gap:7px}
-label{display:grid;gap:6px;font-weight:700}input{font:inherit;height:52px;border-radius:12px;border:1px solid #707973;padding:0 14px;width:100%;color:inherit;background:#fff}button{font:inherit;font-weight:700;min-height:52px;border:0;border-bottom:2px solid #7A2508;border-radius:12px;background:#A73918;color:#fff;padding:0 22px;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.w{background:#FFDAD6;color:#5c0007;border-radius:14px;padding:13px 16px}#out{border-radius:14px;padding:14px 16px;background:#EDEEEA;font-weight:700}#out.ok{background:#DBE5DD;color:var(--pri)}#out.no{background:#FFDAD6;color:#93000A}pre{margin:0;background:#191C1A;color:#fff;border-radius:14px;padding:15px;overflow-x:auto;font:600 13px/1.5 "Spline Sans Mono",monospace}.hide{display:none}a{color:var(--pri);font-weight:700}
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#0d1540;font:500 17px/1.55 "Instrument Sans",system-ui,sans-serif}
+header{background:#2f5bff;color:#fff;padding:34px 20px 30px}header>*,main{max-width:680px;margin-inline:auto}h1{font-family:Alata,sans-serif;font-weight:400;font-size:44px;line-height:1.02;margin:0 auto 10px}header p{margin-block:0}
+main{padding:26px 20px 60px;display:grid;gap:18px}h2{font-weight:700;font-size:25px;line-height:1.15;margin:14px 0 0}ol,p{margin:0}ol{padding-left:24px;display:grid;gap:7px}
+label{display:grid;gap:6px;font-weight:700}input{font:inherit;height:54px;border-radius:12px;border:2px solid #7f97ff;padding:0 14px;width:100%;color:inherit;background:#fff}button{font:inherit;font-weight:700;min-height:54px;border:0;border-radius:13px;background:#d3f53a;color:#0d1540;padding:0 22px;box-shadow:0 4px 0 #8fae10;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2f5bff;outline-offset:2px}
+.w{background:#ffe3de;border-radius:13px;padding:13px 16px}#out{border-radius:13px;padding:14px 16px;background:#e7ecf8;font-weight:700}#out.ok{background:#e4f8a0}#out.no{background:#ffd9d2}pre{margin:0;background:#0d1540;color:#fff;border-radius:13px;padding:15px;overflow-x:auto;font-size:14px;line-height:1.5}.hide{display:none}a{color:#1f45e0}
 </style>
 </head>
 <body>
@@ -30,9 +30,9 @@ label{display:grid;gap:6px;font-weight:700}input{font:inherit;height:52px;border
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),c=window.RUBIX_CONFIG||{};$('u').value=c.supabaseUrl||'';if(!/^sb_secret/.test(c.supabaseKey||''))$('k').value=c.supabaseKey||'';
+const $=i=>document.getElementById(i),bare=v=>String(v||'').trim().replace(/^[A-Z][A-Z0-9_]*\s*=\s*/,'').replace(/^["'`]+|["'`;,]+$/g,'').trim(),raw=window.RUBIX_CONFIG||{},c={supabaseUrl:bare(raw.supabaseUrl),supabaseKey:bare(raw.supabaseKey)};$('u').value=c.supabaseUrl||'';if(!/^sb_secret/.test(c.supabaseKey||''))$('k').value=c.supabaseKey||'';
 const out=(t,k='')=>{$('out').textContent=t;$('out').className=k},secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1])).role==='service_role'}catch(e){return false}};
-$('f').onsubmit=async e=>{e.preventDefault();$('res').style.display='none';const u=$('u').value.trim().replace(/\/(rest\/v1\/?)?$/,''),k=$('k').value.trim();
+$('f').onsubmit=async e=>{e.preventDefault();$('res').style.display='none';const u=bare($('u').value).replace(/\/(rest\/v1\/?)?$/,''),k=bare($('k').value);
  if(secret(k)){$('k').value='';out('That is the secret key, so I cleared it. Go back and copy the publishable key instead.','no');return}
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(u)){out('The URL should look like https://abcd1234.supabase.co','no');return}
  if(!/^(sb_publishable_|eyJ)/.test(k)){out('The key should start with sb_publishable_','no');return}
