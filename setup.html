@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rubix Rally online setup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@500;700&family=Spline+Sans+Mono:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--pri:#0F5238;--line:#BFC9C1}*{box-sizing:border-box;min-width:0}body{margin:0;background:#F9FAF6;color:#191C1A;font:500 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+header{background:var(--pri);color:#fff;padding:34px 20px 30px}header>*,main{max-width:680px;margin-inline:auto}h1{font:400 40px/1.08 Alata,system-ui,sans-serif;margin:0 auto 10px}header p{margin-block:0}
+main{padding:26px 20px 60px;display:grid;gap:16px}h2{font:400 25px/1.15 Alata,system-ui,sans-serif;margin:14px 0 0}ol,p{margin:0}ol{padding-left:24px;display:grid;gap:7px}
+label{display:grid;gap:6px;font-weight:700}input{font:inherit;height:52px;border-radius:12px;border:1px solid #707973;padding:0 14px;width:100%;color:inherit;background:#fff}button{font:inherit;font-weight:700;min-height:52px;border:0;border-bottom:2px solid #7A2508;border-radius:12px;background:#A73918;color:#fff;padding:0 22px;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.w{background:#FFDAD6;color:#5c0007;border-radius:14px;padding:13px 16px}#out{border-radius:14px;padding:14px 16px;background:#EDEEEA;font-weight:700}#out.ok{background:#DBE5DD;color:var(--pri)}#out.no{background:#FFDAD6;color:#93000A}pre{margin:0;background:#191C1A;color:#fff;border-radius:14px;padding:15px;overflow-x:auto;font:600 13px/1.5 "Spline Sans Mono",monospace}.hide{display:none}a{color:var(--pri);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Set up online play</h1><p>Paste two values from Supabase, test them, then copy the finished settings into config.js.</p></header>
+<main>
+<h2>1. Find your two values</h2>
+<ol><li>Open your project at <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a>.</li><li>Press <b>Connect</b> and copy the <b>Project URL</b>.</li><li>Open <b>Settings</b>, then <b>API Keys</b>, and copy the <b>Publishable key</b>.</li></ol>
+<p class="w"><b>Never use the secret key here</b> (sb_secret_… or service_role). It gives full control of your project. The publishable key is made to be public.</p>
+<h2>2. Test them</h2>
+<form id="f" style="display:grid;gap:14px"><label>Project URL<input id="u" placeholder="https://abcd1234.supabase.co" autocomplete="off" spellcheck="false"></label><label>Publishable key<input id="k" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"></label><button>Test connection</button></form>
+<p id="out" class="hide" role="status"></p>
+<section id="res" class="hide" style="display:none;gap:12px"><h2>3. Copy into config.js</h2><p>Replace everything in <b>config.js</b> with this, save it, and upload it with the other files.</p><pre id="cfg"></pre><button id="cp">Copy settings</button></section>
+<p>Nothing you type here is saved or sent anywhere except to your own Supabase project for the test.</p>
+</main>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),c=window.RUBIX_CONFIG||{};$('u').value=c.supabaseUrl||'';if(!/^sb_secret/.test(c.supabaseKey||''))$('k').value=c.supabaseKey||'';
+const out=(t,k='')=>{$('out').textContent=t;$('out').className=k},secret=k=>{if(/^sb_secret_/.test(k))return true;try{return JSON.parse(atob(k.split('.')[1])).role==='service_role'}catch(e){return false}};
+$('f').onsubmit=async e=>{e.preventDefault();$('res').style.display='none';const u=$('u').value.trim().replace(/\/(rest\/v1\/?)?$/,''),k=$('k').value.trim();
+ if(secret(k)){$('k').value='';out('That is the secret key, so I cleared it. Go back and copy the publishable key instead.','no');return}
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(u)){out('The URL should look like https://abcd1234.supabase.co','no');return}
+ if(!/^(sb_publishable_|eyJ)/.test(k)){out('The key should start with sb_publishable_','no');return}
+ if(!window.supabase){out('The Supabase library could not load. Check your internet connection and reload.','no');return}
+ out('Testing…');const a=window.supabase.createClient(u,k,{auth:{persistSession:false,storageKey:'a'}}),b=window.supabase.createClient(u,k,{auth:{persistSession:false,storageKey:'b'}}),n='rubix-test-'+Math.random().toString(36).slice(2);
+ const sub=x=>new Promise((r,j)=>{const h=x.channel(n,{config:{broadcast:{self:false}}}),t=setTimeout(()=>j(new Error('No answer from Supabase. Check the URL, and that the project is not paused.')),12000);h.on('broadcast',{event:'t'},()=>h.got&&h.got());h.subscribe(s=>{if(s==='SUBSCRIBED'){clearTimeout(t);r(h)}else if(s==='CHANNEL_ERROR'){clearTimeout(t);j(new Error('Supabase refused the connection. Check the key, and that public access is on in Realtime settings.'))}})});
+ try{const [x,y]=await Promise.all([sub(a),sub(b)]);const t0=performance.now(),ms=await new Promise((r,j)=>{const t=setTimeout(()=>j(new Error('Connected, but the test message did not arrive. Try again.')),6000);y.got=()=>{clearTimeout(t);r(performance.now()-t0)};x.send({type:'broadcast',event:'t',payload:{}})});
+  out('It works! A message took '+Math.round(ms)+' ms to arrive.','ok');$('cfg').textContent='window.RUBIX_CONFIG = {\n  supabaseUrl: '+JSON.stringify(u)+',\n  supabaseKey: '+JSON.stringify(k)+'\n};\n';$('res').style.display='grid'}catch(x){out(x.message,'no')}a.removeAllChannels();b.removeAllChannels()};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cfg').textContent);$('cp').textContent='Copied'}catch(e){const s=getSelection(),r=document.createRange();r.selectNodeContents($('cfg'));s.removeAllRanges();s.addRange(r);$('cp').textContent='Selected. Now copy it'}};
+}
+</script>
+</body>
+</html>
